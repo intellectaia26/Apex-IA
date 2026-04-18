@@ -427,14 +427,42 @@
     .toast.err{border-color:var(--red);color:var(--red);}
 
     /* ── RESPONSIVE ── */
+    /* ── MOBILE HAMBURGER + DRAWER ── */
+    .btn-hamburger{
+      display:none;background:transparent;border:1px solid var(--border);
+      color:var(--text);border-radius:8px;padding:8px;cursor:pointer;
+      align-items:center;justify-content:center;margin-right:4px;
+    }
+    .btn-hamburger:active{background:var(--glass);}
+    #sidebarBackdrop{
+      display:none;position:fixed;inset:0;z-index:150;
+      background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);
+      opacity:0;transition:opacity .25s;
+    }
+    #sidebarBackdrop.open{display:block;opacity:1;}
+
     @media(max-width:900px){
       .stat-grid{grid-template-columns:1fr 1fr;}
+      .charts-grid{grid-template-columns:1fr;}
       .page{padding:20px 16px;}
       .topbar{padding:16px 20px;}
     }
     @media(max-width:640px){
-      #sidebar{display:none;}
+      .btn-hamburger{display:inline-flex;}
+      #sidebar{
+        position:fixed;left:0;top:0;bottom:0;
+        z-index:200;
+        transform:translateX(-100%);
+        transition:transform .28s cubic-bezier(.4,0,.2,1);
+        box-shadow:10px 0 40px rgba(0,0,0,.6);
+      }
+      #sidebar.open{transform:translateX(0);}
       .stat-grid{grid-template-columns:1fr 1fr;}
+      .topbar{padding:14px 16px;gap:10px;}
+      .page-title{font-size:20px;}
+      .topbar-right{gap:6px;}
+      .btn-sm{padding:6px 10px;font-size:11px;}
+      .year-selector{flex-wrap:wrap;}
     }
   </style>
 </head>
@@ -480,6 +508,9 @@
   <!-- ════ MAIN ════ -->
   <div id="main">
     <div class="topbar">
+      <button class="btn-hamburger" onclick="toggleSidebar()" aria-label="Abrir menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
       <div class="page-title" id="pageTitle">Importar PDF</div>
       <div class="topbar-right">
         <button class="btn btn-outline btn-sm" onclick="clearAll()" id="btnClear" style="display:none">
@@ -688,6 +719,7 @@
   </div>
 </div>
 
+<div id="sidebarBackdrop" onclick="closeSidebar()"></div>
 <div class="toast" id="toast"></div>
 
 <!-- ── MODAL: CLASSIFICAR CORRIDA (CAMPEONATO) ── -->
@@ -813,6 +845,16 @@ function showPage(id) {
   document.getElementById('page-' + id).classList.add('active');
   document.getElementById('nav-' + id).classList.add('active');
   document.getElementById('pageTitle').textContent = PAGE_TITLES[id] || '';
+  closeSidebar(); // fecha o drawer mobile após navegar
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
 }
 
 // ════════════════════════════════════════
